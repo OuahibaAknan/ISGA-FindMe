@@ -1,0 +1,41 @@
+.form-page { max-width: 890px; }
+.form-panel { background: white; border: 1px solid var(--border); border-radius: 14px; padding: 30px; box-shadow: 0 4px 18px #34344c06; }
+.form-panel > h2 { margin-bottom: 5px; }
+.form-note { color: var(--muted); font-size: .84rem; margin-bottom: 20px; }
+.form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 18px; }
+.field { display: block; font-size: .86rem; font-weight: 650; margin: 15px 0; min-width: 0; }
+.field input:not([type=file]), .field textarea, .field select { display: block; width: 100%; min-height: 45px; padding: 12px; border: 1px solid #d9dbe5; border-radius: 8px; color: #292936; background: white; margin-top: 8px; font-weight: 400; }
+.field textarea { resize: vertical; }
+.field [aria-invalid=true] { border-color: #ce5262; }
+.required, .field-error { color: #b3293f; }
+.field-error { display: block; margin-top: 6px; font-size: .8rem; font-weight: 450; }
+.upload-box { margin-top: 8px; min-height: 90px; display: grid; gap: 10px; border: 1px dashed #aaa9c4; background: #f9f8ff; border-radius: 9px; padding: 16px; }
+.upload-box input { max-width: 100%; font-size: .84rem; }
+.upload-box span { color: var(--muted); font-size: .78rem; font-weight: 400; }
+.upload-preview { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.upload-preview img { height: 105px; width: 125px; border-radius: 8px; object-fit: cover; }
+.form-panel hr { border: 0; border-top: 1px solid var(--border); margin: 25px 0; }
+.form-panel > .action-row { margin-top: 20px; }
+.success-panel { padding: 50px 20px; text-align: center; display: grid; gap: 12px; justify-items: center; }
+.success-panel p { color: var(--muted); }
+.success-panel .action-row { justify-content: center; }
+.success-symbol { display: grid; place-items: center; width: 65px; height: 65px; border-radius: 50%; background: #dcf7e5; color: #13864b; font-size: 2rem; font-weight: 700; }
+.login-page { max-width: 960px; }
+.login-layout { display: grid; grid-template-columns: .9fr 1fr; min-height: 485px; border: 1px solid var(--border); background: white; border-radius: 16px; overflow: hidden; }
+.login-intro { padding: 32px; display: grid; align-items: end; color: white; background: linear-gradient(0deg,#171637e8,#17163740), url('/images/campus.jpg') center / cover; }
+.login-intro .eyebrow { color: #e3deff; }
+.login-intro h1 { margin: 15px 0; }
+.login-intro p { color: #f0efff; }
+.login-form { display: flex; flex-direction: column; justify-content: center; border: 0; border-radius: 0; box-shadow: none; padding: 35px; gap: 5px; }
+.login-form > p { color: var(--muted); }
+.login-form .field { margin-block: 9px; }
+.login-form > .text-link { justify-content: center; margin-top: 14px; }
+.demo-notice { padding: 12px; border-radius: 9px; background: #f2f0ff; margin: 12px 0 8px; color: #4c427c; font-size: .8rem; }
+.demo-notice p { margin: 5px 0; }
+.demo-notice .text-link { font-size: .8rem; }
+@media(max-width: 680px) {
+  .form-grid, .login-layout { grid-template-columns: 1fr; }
+  .form-panel { padding: 20px; }
+  .login-intro { min-height: 220px; padding: 24px; }
+  .login-intro h1 { font-size: 2rem; }
+}
