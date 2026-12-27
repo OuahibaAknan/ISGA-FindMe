@@ -10,8 +10,8 @@ export default function Navbar({ user, onLogout }) {
     <header className="navbar">
       <div className="container nav-inner">
         <Link to="/" className="brand" onClick={closeMenus}>
-          <span className="brand-icon" aria-hidden="true">⌕</span>
-          <span>ISGA <strong>FindMe</strong><small>Campus solidaire</small></span>
+          <img src="/images/isga-logo.png" alt="ISGA" className="navbar-logo-img" />
+          <span><strong>FindMe</strong><small>Campus solidaire</small></span>
         </Link>
         <button className="mobile-menu" type="button" aria-label="Menu de navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>☰</button>
         <nav aria-label="Navigation principale" className={menuOpen ? 'nav-links open' : 'nav-links'}>

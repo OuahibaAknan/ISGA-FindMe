@@ -26,7 +26,7 @@
 .help-section > h2 { margin-bottom: 20px; }
 .steps-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
 .steps-grid > div { padding: 22px; background: white; border: 1px solid var(--border); border-radius: 12px; }
-.steps-grid span { width: 36px; height: 36px; background: #eeecff; color: var(--primary); display: grid; place-items: center; border-radius: 9px; font-size: 1.4rem; margin-bottom: 15px; font-weight: 700; }
+.steps-grid span { width: 36px; height: 36px; background: #fde8ec; color: var(--primary); display: grid; place-items: center; border-radius: 9px; font-size: 1.4rem; margin-bottom: 15px; font-weight: 700; }
 .steps-grid h3 { font-size: 1rem; margin-bottom: 8px; }
 .steps-grid p { font-size: .85rem; color: var(--muted); }
 .filter-panel { background: white; padding: 20px; border: 1px solid var(--border); border-radius: 13px; }

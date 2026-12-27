@@ -9,7 +9,7 @@
 .field [aria-invalid=true] { border-color: #ce5262; }
 .required, .field-error { color: #b3293f; }
 .field-error { display: block; margin-top: 6px; font-size: .8rem; font-weight: 450; }
-.upload-box { margin-top: 8px; min-height: 90px; display: grid; gap: 10px; border: 1px dashed #aaa9c4; background: #f9f8ff; border-radius: 9px; padding: 16px; }
+.upload-box { margin-top: 8px; min-height: 90px; display: grid; gap: 10px; border: 1px dashed #e8b7c0; background: #fff8f9; border-radius: 9px; padding: 16px; }
 .upload-box input { max-width: 100%; font-size: .84rem; }
 .upload-box span { color: var(--muted); font-size: .78rem; font-weight: 400; }
 .upload-preview { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
@@ -30,7 +30,7 @@
 .login-form > p { color: var(--muted); }
 .login-form .field { margin-block: 9px; }
 .login-form > .text-link { justify-content: center; margin-top: 14px; }
-.demo-notice { padding: 12px; border-radius: 9px; background: #f2f0ff; margin: 12px 0 8px; color: #4c427c; font-size: .8rem; }
+.demo-notice { padding: 12px; border-radius: 9px; background: #fff5f6; margin: 12px 0 8px; color: #7a2e3a; font-size: .8rem; }
 .demo-notice p { margin: 5px 0; }
 .demo-notice .text-link { font-size: .8rem; }
 @media(max-width: 680px) {
