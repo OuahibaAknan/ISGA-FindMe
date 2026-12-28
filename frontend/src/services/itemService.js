@@ -1,17 +1,16 @@
-import { items } from '../data/items.js';
+﻿import { items } from '../data/items.js';
 
 const STORAGE_KEY = 'isga-findme-items-v1';
 const USE_API = import.meta.env?.VITE_USE_API === 'true';
 const API_URL = (import.meta.env?.VITE_API_URL || 'http://localhost:8080').replace(/\/$/, '');
 
-// Le mode fictif utilise le stockage du navigateur, sans serveur.
 function readItems() {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed)) return parsed;
-    } catch { /* Si les données sont invalides, reprendre les données initiales. */ }
+    } catch { }
   }
   return items.map(item => ({ ...item }));
 }
@@ -21,8 +20,6 @@ function saveItems(list) {
 export function normalize(value = '') {
   return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
-
-// Fonction pure : facile à tester et à expliquer.
 export function filterItems(list, filters = {}) {
   const words = normalize(filters.q).split(/\s+/).filter(Boolean);
   return list.filter(item => {
@@ -35,34 +32,73 @@ export function filterItems(list, filters = {}) {
   });
 }
 
-// Point unique pour les requêtes HTTP du futur backend.
 async function request(path, options = {}) {
   const response = await fetch(API_URL + path, {
     ...options,
     headers: { 'Content-Type': 'application/json', ...options.headers }
   });
-  if (!response.ok) throw new Error('La requête a échoué. Veuillez réessayer.');
+  if (!response.ok) throw new Error('La requete a echoue. Veuillez reessayer.');
   return response.status === 204 ? null : response.json();
 }
 
-// Les cinq méthodes correspondent aux cinq routes attendues.
+// Traduction backend -> frontend : name devient title, eventDate devient date
+function toFront(item) {
+  if (!item) return null;
+  return {
+    id: item.id,
+    title: item.name,
+    description: item.description || '',
+    category: item.category || '',
+    type: item.type,
+    date: item.eventDate || '',
+    location: item.location || '',
+    status: item.status,
+    image: item.photoUrl || '',
+    ownerName: item.ownerName || '',
+    ownerContact: item.ownerContact || ''
+  };
+}
+
+// Le backend veut un categoryId (nombre), le front a un nom de categorie (texte)
+async function getCategoryId(categoryName) {
+  const categories = await request('/api/categories');
+  const found = categories.find(c => normalize(c.name) === normalize(categoryName));
+  if (!found) throw new Error('Categorie introuvable dans la base de donnees.');
+  return found.id;
+}
+
 export async function getItems() {
-  if (USE_API) return request('/api/items');
+  if (USE_API) {
+    const list = await request('/api/items');
+    return list.map(toFront);
+  }
   return readItems();
 }
 export async function searchItems(filters = {}) {
   if (USE_API) {
-    const params = new URLSearchParams(Object.entries(filters).filter(([, value]) => value));
-    return request('/api/items/search?' + params);
+    const list = await getItems();
+    return filterItems(list, filters);
   }
   return filterItems(readItems(), filters);
 }
 export async function getItemById(id) {
-  if (USE_API) return request('/api/items/' + encodeURIComponent(id));
+  if (USE_API) return toFront(await request('/api/items/' + encodeURIComponent(id)));
   return readItems().find(item => String(item.id) === String(id)) || null;
 }
 export async function createItem(data) {
-  if (USE_API) return request('/api/items', { method: 'POST', body: JSON.stringify(data) });
+  if (USE_API) {
+    const categoryId = await getCategoryId(data.category);
+    const body = {
+      name: data.title,
+      description: data.description,
+      type: data.type,
+      categoryId: categoryId,
+      location: data.location,
+      eventDate: data.date,
+      photoUrl: data.image && !data.image.startsWith('data:') ? data.image : null
+    };
+    return toFront(await request('/api/items', { method: 'POST', body: JSON.stringify(body) }));
+  }
   const list = readItems();
   const id = Math.max(0, ...list.map(item => Number(item.id) || 0)) + 1;
   const item = { ...data, id, status: 'OPEN' };
@@ -71,14 +107,14 @@ export async function createItem(data) {
 }
 export async function updateItemStatus(id, status, ownerContact) {
   if (!['OPEN', 'RETURNED'].includes(status)) throw new Error('Statut invalide.');
-  if (USE_API) return request('/api/items/' + encodeURIComponent(id) + '/status', {
+  if (USE_API) return toFront(await request('/api/items/' + encodeURIComponent(id) + '/status', {
     method: 'PUT', body: JSON.stringify({ status })
-  });
+  }));
   const list = readItems();
   const item = list.find(entry => String(entry.id) === String(id));
   if (!item) throw new Error('Objet introuvable.');
   if (!ownerContact || normalize(item.ownerContact) !== normalize(ownerContact)) {
-    throw new Error('Cette déclaration ne vous appartient pas.');
+    throw new Error('Cette declaration ne vous appartient pas.');
   }
   const updated = { ...item, status };
   saveItems(list.map(entry => entry.id === item.id ? updated : entry));
