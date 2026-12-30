@@ -48,3 +48,10 @@
 @media(max-width: 1000px) { .items-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media(max-width: 760px) { .items-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; } .detail-layout { grid-template-columns: 1fr; } .detail-info { padding: 22px; } .detail-photo { padding: 16px; } .detail-photo .item-image { aspect-ratio: 4/3; } }
 @media(max-width: 420px) { .item-content { padding: 12px; } .item-content h3 { font-size: .91rem; } .item-meta { font-size: .73rem; } .card-action { font-size: .75rem; } .item-category { font-size: .58rem; } .profile-summary { gap: 12px; padding: 16px; } .profile-count { margin-left: 0; flex: 1; } }
+
+/* Proprietaire sur la carte */
+.item-owner { font-size: .78rem; color: #7a2e3a; font-weight: 650; margin-top: 8px; }
+.card-photo .badge.mine { position: absolute; top: 12px; right: 12px; left: auto; background: #D90429; color: #fff; box-shadow: 0 2px 6px #1112; }
+/* Detail : proprietaire */
+.detail-owner { margin: 10px 0 0; color: #555563; font-size: .92rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mine-pill { display: inline-flex; align-items: center; background: #fde8ec; color: #D90429; border: 1px solid #f3cbd2; border-radius: 20px; padding: 4px 10px; font-size: .72rem; font-weight: 750; }

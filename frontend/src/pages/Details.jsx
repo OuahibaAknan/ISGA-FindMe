@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { getItemById, updateItemStatus, normalize } from '../services/itemService.js';
+import { getItemById, updateItemStatus } from '../services/itemService.js';
 import ItemDetails from '../components/ItemDetails.jsx';
 
 export default function Details({ user }) {
@@ -20,15 +20,15 @@ export default function Details({ user }) {
   async function changeStatus(status) {
     setBusy(true);
     try {
-      const updated = await updateItemStatus(id, status, user.email);
+      const updated = await updateItemStatus(id, status, user?.email);
       setItem(updated || await getItemById(id));
       setMessage('Le statut a été mis à jour.');
     } catch (err) { setMessage(err.message); }
     finally { setBusy(false); }
   }
-  return <section className="container page"><Link className="text-link back-link" to="/objets">← Retour aux objets</Link>
+  return <section className="container page"><Link className="text-link back-link" to="/objets">← Retour à mes objets</Link>
     {loading ? <p role="status">Chargement...</p> : error ? <p role="alert" className="alert error">{error}</p> : item
-      ? <ItemDetails item={item} canEdit={!!user && normalize(user.email) === normalize(item.ownerContact)} onStatusChange={changeStatus} busy={busy} message={message} />
+      ? <ItemDetails item={item} canEdit={!!user && item.userId === user.id} onStatusChange={changeStatus} busy={busy} message={message} />
       : <div className="empty"><h1>Objet introuvable</h1><Link to="/objets" className="btn primary">Voir la liste</Link></div>}
   </section>;
 }

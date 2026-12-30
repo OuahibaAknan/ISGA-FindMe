@@ -15,6 +15,9 @@ public class User {
     @Column(unique = true)
     private String email;
 
+    // Mot de passe stocke sous forme hachee (BCrypt), jamais en clair
+    private String password;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -23,4 +26,7 @@ public class User {
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
 }

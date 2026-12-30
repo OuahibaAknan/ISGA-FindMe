@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { categories } from '../data/items.js';
 import { createItem } from '../services/itemService.js';
@@ -10,7 +10,7 @@ function today() {
 
 // Un seul formulaire réutilisé pour les objets perdus et trouvés.
 export default function ItemForm({ type, user }) {
-  const initial = { title: '', description: '', category: '', date: today(), location: '', image: '', ownerName: user?.name || '', ownerContact: user?.email || '' };
+  const initial = { title: '', description: '', category: '', date: today(), location: '', image: '', ownerName: user?.fullName || '' };
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState({});
   const [created, setCreated] = useState(null);
@@ -47,11 +47,10 @@ export default function ItemForm({ type, user }) {
   async function submit(event) {
     event.preventDefault();
     const nextErrors = {};
-    const labels = { title: 'Le titre', description: 'La description', category: 'La catégorie', date: 'La date', location: 'Le lieu', ownerName: 'Le nom', ownerContact: 'L’adresse e-mail' };
+    const labels = { title: 'Le titre', description: 'La description', category: 'La catégorie', date: 'La date', location: 'Le lieu', ownerName: 'Le nom' };
     for (const field of Object.keys(labels)) {
       if (!values[field].trim()) nextErrors[field] = labels[field] + ' est obligatoire.';
     }
-    if (values.ownerContact && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.ownerContact.trim())) nextErrors.ownerContact = 'Saisissez une adresse e-mail valide.';
     if (values.date > today()) nextErrors.date = 'La date ne peut pas être dans le futur.';
     if (errors.image) nextErrors.image = errors.image;
     setErrors(nextErrors);
@@ -59,10 +58,11 @@ export default function ItemForm({ type, user }) {
     setBusy(true);
     try {
       const data = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value.trim()]));
-      const item = await createItem({ ...data, type, status: 'OPEN' });
+      // On envoie aussi l'id de l'utilisateur connecte pour lier l'objet a son compte
+      const item = await createItem({ ...data, type, status: 'OPEN', userId: user?.id || null });
       setCreated(item);
     } catch (err) {
-      setErrors({ submit: err.name === 'QuotaExceededError' ? 'Stockage local plein : essayez une photo plus petite ou libérez de l’espace.' : err.message });
+      setErrors({ submit: err.name === 'QuotaExceededError' ? 'Stockage local plein : essayez une photo plus petite ou libérez de l\'espace.' : err.message });
     } finally { setBusy(false); }
   }
 
@@ -73,24 +73,24 @@ export default function ItemForm({ type, user }) {
     </label>;
   }
 
-  if (created) return <div className="form-panel success-panel" role="status"><div className="success-symbol">✓</div><h2>Déclaration publiée !</h2><p>Votre objet « {created.title} » apparaît maintenant dans la liste.</p><div className="action-row"><Link className="btn primary" to={'/objets/' + created.id}>Voir ma déclaration</Link><Link className="btn secondary" to="/objets">Tous les objets</Link></div></div>;
+  if (created) return <div className="form-panel success-panel" role="status"><div className="success-symbol">✓</div><h2>Déclaration publiée !</h2><p>Votre objet « {created.title} » apparaît maintenant dans votre liste.</p><div className="action-row"><Link className="btn primary" to={'/objets/' + created.id}>Voir ma déclaration</Link><Link className="btn secondary" to="/objets">Mes objets</Link></div></div>;
 
   return <form className="form-panel" onSubmit={submit} noValidate>
-    <h2>Informations sur l’objet</h2>
-    <p className="form-note">Les champs marqués d’un astérisque sont obligatoires.</p>
+    <h2>Informations sur l'objet</h2>
+    <p className="form-note">Les champs marqués d'un astérisque sont obligatoires.</p>
     {Object.keys(errors).length > 0 && <p role="alert" className="alert error">Vérifiez les champs du formulaire.</p>}
     <div className="form-grid">
-      {field('title', 'Nom de l’objet', 'text', 'Ex. Sac à dos noir')}
+      {field('title', 'Nom de l\'objet', 'text', 'Ex. Sac à dos noir')}
       <label className="field">Catégorie <span className="required">*</span><select name="category" value={values.category} onChange={update} required aria-invalid={!!errors.category}><option value="">Sélectionner</option>{categories.map(c => <option key={c}>{c}</option>)}</select>{errors.category && <span className="field-error">{errors.category}</span>}</label>
       {field('date', type === 'LOST' ? 'Date de perte' : 'Date de découverte', 'date')}
       {field('location', 'Lieu', 'text', 'Ex. Salle 12, bibliothèque')}
     </div>
     <label className="field">Description <span className="required">*</span><textarea name="description" required maxLength={1500} rows={5} value={values.description} onChange={update} placeholder="Couleur, marque, signe distinctif..." aria-invalid={!!errors.description} />{errors.description && <span className="field-error">{errors.description}</span>}</label>
-    <label className="field">Photo de l’objet (facultatif)<div className="upload-box"><input name="image" type="file" accept="image/jpeg,image/png,image/webp" onChange={readImage} /><span>JPG, PNG ou WebP · 1 Mo maximum</span></div>{errors.image && <span className="field-error">{errors.image}</span>}</label>
+    <label className="field">Photo de l'objet (facultatif)<div className="upload-box"><input name="image" type="file" accept="image/jpeg,image/png,image/webp" onChange={readImage} /><span>JPG, PNG ou WebP — 1 Mo maximum</span></div>{errors.image && <span className="field-error">{errors.image}</span>}</label>
     {readingPhoto && <p role="status">Lecture de la photo...</p>}
     {values.image && <div className="upload-preview"><img src={values.image} alt="Aperçu de la photo ajoutée" /><button type="button" className="btn secondary" onClick={() => { setValues(old => ({ ...old, image: '' })); setErrors(old => ({ ...old, image: '' })); const input = document.querySelector('input[name="image"]'); if (input) input.value = ''; }}>Supprimer la photo</button></div>}
-    <hr /><h2>Vos coordonnées</h2><p className="form-note">Les coordonnées seront visibles sur la déclaration. Utilisez une adresse que vous acceptez de partager.</p>
-    <div className="form-grid">{field('ownerName', 'Votre nom', 'text', 'Ex. Ouahiba')}{field('ownerContact', 'Adresse e-mail', 'email', 'prenom@example.com')}</div>
+    <hr /><h2>Vos coordonnées</h2><p className="form-note">Votre nom sera associé à cette déclaration.</p>
+    <div className="form-grid">{field('ownerName', 'Votre nom', 'text', 'Ex. Ouahiba')}<label className="field">Adresse e-mail<input type="email" value={user?.email || ''} readOnly disabled /></label></div>
     {errors.submit && <p role="alert" className="alert error">{errors.submit}</p>}
     <div className="action-row"><button type="submit" disabled={busy || readingPhoto} className="btn primary">{busy ? 'Publication...' : 'Publier la déclaration'}</button><Link className="btn secondary" to="/objets">Annuler</Link></div>
   </form>;

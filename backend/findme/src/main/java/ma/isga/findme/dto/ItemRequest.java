@@ -15,6 +15,8 @@ public record ItemRequest(
         @NotNull(message = "La catégorie est obligatoire") Long categoryId,
         String location,
         @PastOrPresent(message = "La date ne peut pas être dans le futur") LocalDate eventDate,
-        String photoUrl
+        String photoUrl,
+        // id de l'utilisateur connecte qui declare l'objet
+        Long userId
 ) {
 }

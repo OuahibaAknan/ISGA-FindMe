@@ -52,3 +52,9 @@
   .filter-selects { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .filter-selects input { grid-column: 1 / -1; }
 }
+
+/* Onglets principaux : Tous les objets / Mes objets */
+.view-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.view-tab { background: #fff; border: 1px solid var(--border); color: #555563; border-radius: 24px; padding: 10px 20px; font-weight: 700; font-size: .88rem; }
+.view-tab:hover { border-color: #e8b7c0; color: var(--primary); }
+.view-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 12px #d9042922; }

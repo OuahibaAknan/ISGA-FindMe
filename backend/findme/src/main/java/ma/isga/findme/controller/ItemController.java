@@ -12,7 +12,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/items")
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:5173"})
+@CrossOrigin(originPatterns = {"http://localhost:*"})
 public class ItemController {
 
     private final ItemService itemService;
@@ -27,8 +27,13 @@ public class ItemController {
         return itemService.create(request);
     }
 
+    // GET /api/items            -> tous les objets
+    // GET /api/items?userId=1   -> seulement les objets de l'utilisateur 1
     @GetMapping
-    public List<ItemResponse> findAll() {
+    public List<ItemResponse> findAll(@RequestParam(required = false) Long userId) {
+        if (userId != null) {
+            return itemService.findByUser(userId);
+        }
         return itemService.findAll();
     }
 

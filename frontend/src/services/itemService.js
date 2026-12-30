@@ -54,8 +54,8 @@ function toFront(item) {
     location: item.location || '',
     status: item.status,
     image: item.photoUrl || '',
-    ownerName: item.ownerName || '',
-    ownerContact: item.ownerContact || ''
+    userId: item.userId || null,
+    ownerName: item.ownerName || ''
   };
 }
 
@@ -67,16 +67,20 @@ async function getCategoryId(categoryName) {
   return found.id;
 }
 
-export async function getItems() {
+// Recupere les objets. Si userId est fourni, seulement les objets de cet utilisateur.
+export async function getItems(userId) {
   if (USE_API) {
-    const list = await request('/api/items');
+    const path = userId ? '/api/items?userId=' + encodeURIComponent(userId) : '/api/items';
+    const list = await request(path);
     return list.map(toFront);
   }
   return readItems();
 }
-export async function searchItems(filters = {}) {
+
+// Recherche/filtre sur les objets (limites a l'utilisateur si userId est fourni)
+export async function searchItems(filters = {}, userId) {
   if (USE_API) {
-    const list = await getItems();
+    const list = await getItems(userId);
     return filterItems(list, filters);
   }
   return filterItems(readItems(), filters);
@@ -95,7 +99,8 @@ export async function createItem(data) {
       categoryId: categoryId,
       location: data.location,
       eventDate: data.date,
-      photoUrl: data.image && !data.image.startsWith('data:') ? data.image : null
+      photoUrl: data.image && !data.image.startsWith('data:') ? data.image : null,
+      userId: data.userId || null
     };
     return toFront(await request('/api/items', { method: 'POST', body: JSON.stringify(body) }));
   }

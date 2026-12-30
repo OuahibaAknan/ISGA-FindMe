@@ -18,4 +18,7 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
             """)
     List<Item> search(@Param("keyword") String keyword,
                       @Param("categoryId") Long categoryId);
+
+    // Liste des objets appartenant a un utilisateur
+    List<Item> findByUserId(Long userId);
 }
